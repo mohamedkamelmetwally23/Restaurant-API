@@ -1,0 +1,132 @@
+[
+  {
+    "address": {
+      "building": "1001",
+      "coord": [-73.856077, 40.848447],
+      "street": "Morris Park Ave",
+      "zipcode": "10462"
+    },
+    "borough": "Bronx",
+    "cuisine": "Bakery",
+    "grades": [{ "date": "2024-01-01T00:00:00Z", "grade": "A", "score": 8 }],
+    "name": "Morris Park Bake Shop",
+    "restaurant_id": "30075445"
+  },
+  {
+    "address": {
+      "building": "2005",
+      "coord": [-73.966, 40.78],
+      "street": "Columbus Ave",
+      "zipcode": "10023"
+    },
+    "borough": "Manhattan",
+    "cuisine": "Italian",
+    "grades": [{ "date": "2024-01-01T00:00:00Z", "grade": "B", "score": 12 }],
+    "name": "Bella Italia",
+    "restaurant_id": "40012312"
+  },
+  {
+    "address": {
+      "building": "3040",
+      "coord": [-73.95, 40.82],
+      "street": "Lenox Ave",
+      "zipcode": "10027"
+    },
+    "borough": "Manhattan",
+    "cuisine": "BBQ",
+    "grades": [{ "date": "2024-01-01T00:00:00Z", "grade": "A", "score": 6 }],
+    "name": "Harlem Smokehouse",
+    "restaurant_id": "50085421"
+  },
+  {
+    "address": {
+      "building": "123",
+      "coord": [-73.98, 40.76],
+      "street": "8th Ave",
+      "zipcode": "10019"
+    },
+    "borough": "Manhattan",
+    "cuisine": "Chinese",
+    "grades": [{ "date": "2024-01-01T00:00:00Z", "grade": "A", "score": 9 }],
+    "name": "Golden Dragon",
+    "restaurant_id": "60051247"
+  },
+  {
+    "address": {
+      "building": "12",
+      "coord": [-73.87, 40.73],
+      "street": "Queens Blvd",
+      "zipcode": "11375"
+    },
+    "borough": "Queens",
+    "cuisine": "Mexican",
+    "grades": [{ "date": "2024-01-01T00:00:00Z", "grade": "B", "score": 14 }],
+    "name": "El Sombrero",
+    "restaurant_id": "70033331"
+  },
+  {
+    "address": {
+      "building": "99",
+      "coord": [-73.94, 40.67],
+      "street": "Flatbush Ave",
+      "zipcode": "11225"
+    },
+    "borough": "Brooklyn",
+    "cuisine": "Pizza",
+    "grades": [{ "date": "2024-01-01T00:00:00Z", "grade": "A", "score": 4 }],
+    "name": "Tony’s Pizza",
+    "restaurant_id": "80041111"
+  },
+  {
+    "address": {
+      "building": "221",
+      "coord": [-73.88, 40.74],
+      "street": "Roosevelt Ave",
+      "zipcode": "11372"
+    },
+    "borough": "Queens",
+    "cuisine": "Indian",
+    "grades": [{ "date": "2024-01-01T00:00:00Z", "grade": "A", "score": 7 }],
+    "name": "Curry Palace",
+    "restaurant_id": "90090909"
+  },
+  {
+    "address": {
+      "building": "15",
+      "coord": [-73.99, 40.72],
+      "street": "Broadway",
+      "zipcode": "10013"
+    },
+    "borough": "Manhattan",
+    "cuisine": "Japanese",
+    "grades": [{ "date": "2024-01-01T00:00:00Z", "grade": "A", "score": 5 }],
+    "name": "Sushi Zen",
+    "restaurant_id": "90101010"
+  },
+  {
+    "address": {
+      "building": "77",
+      "coord": [-73.93, 40.7],
+      "street": "Bushwick Ave",
+      "zipcode": "11206"
+    },
+    "borough": "Brooklyn",
+    "cuisine": "Vegan",
+    "grades": [{ "date": "2024-01-01T00:00:00Z", "grade": "A", "score": 3 }],
+    "name": "Green Leaf Café",
+    "restaurant_id": "91002020"
+  },
+  {
+    "address": {
+      "building": "555",
+      "coord": [-73.9, 40.85],
+      "street": "Fordham Rd",
+      "zipcode": "10468"
+    },
+    "borough": "Bronx",
+    "cuisine": "American",
+    "grades": [{ "date": "2024-01-01T00:00:00Z", "grade": "B", "score": 10 }],
+    "name": "Bronx Burger Spot",
+    "restaurant_id": "92003030"
+  }
+]
