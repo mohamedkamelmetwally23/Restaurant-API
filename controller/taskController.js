@@ -1,5 +1,8 @@
 const Task = require("../models/task");
 const ApiFeaturs = require("./../utils/ApiFeaturs");
+const catchAsync = require("./../utils/catchAsync");
+const AppError = require("./../utils/AppError");
+
 // 🔹 Middleware: aliasTopTasks
 exports.aliasTopTasks = (req, res, next) => {
   console.log("✅ Alias middleware ran");
@@ -15,221 +18,168 @@ exports.aliasTopTasks = (req, res, next) => {
 };
 
 // 🔹 Controller: getTasks
-exports.getTasks = async (req, res) => {
-  try {
-    const baseQuery = req.filteredQuery || req.query;
-    const featuers = new ApiFeaturs(Task.find(), baseQuery)
-      .filter()
-      .sort()
-      .fields()
-      .pagination();
-    const tasks = await featuers.query;
-    console.log("✅ Number of tasks returned:", tasks.length);
+exports.getTasks = catchAsync(async (req, res, next) => {
+  const baseQuery = req.filteredQuery || req.query;
+  const featuers = new ApiFeaturs(Task.find(), baseQuery)
+    .filter()
+    .sort()
+    .fields()
+    .pagination();
+  const tasks = await featuers.query;
+  console.log("✅ Number of tasks returned:", tasks.length);
 
-    // 8️⃣ إرسال النتيجة
-    res.status(200).json({
-      status: "success",
-      result: tasks.length,
-      data: { tasks },
-    });
-  } catch (err) {
-    res.status(500).json({
-      status: "failed",
-      message: err.message,
-    });
-  }
-};
+  // 8️⃣ إرسال النتيجة
+  res.status(200).json({
+    status: "success",
+    result: tasks.length,
+    data: { tasks },
+  });
+});
 
-exports.getTask = async (req, res) => {
-  try {
-    const task = await Task.findById(req.params.id);
-    res.status(202).json({
-      status: "sucssed",
-      data: task,
-    });
-  } catch (err) {
-    res.status(500).json({
-      status: "failed",
-      massege: err.massege,
-    });
+exports.getTask = catchAsync(async (req, res, next) => {
+  const task = await Task.findById(req.params.id);
+  if (!task) {
+    return next(new AppError("resturant not found ", 404));
   }
-};
-exports.createTask = async (req, res) => {
-  try {
-    const newTask = await Task.create(req.body);
-    res.status(201).json({
-      status: "sucssed",
-      data: newTask,
-    });
-  } catch (err) {
-    res.status(400).json({
-      status: "failed",
-      massege: err.massege,
-    });
-  }
-};
-exports.updateTask = async (req, res) => {
-  try {
-    const task = await Task.findByIdAndUpdate(req.params.id, req.body, {
-      new: true,
-      runValidators: true,
-    });
-    res.status(204).json({
-      status: "sucssed",
-      data: task,
-    });
-  } catch (err) {
-    res.status(500).json({
-      status: "failed",
-      massege: err.massege,
-    });
-  }
-};
-exports.deleteTask = async (req, res) => {
-  try {
-    await Task.findByIdAndDelete(req.params.id);
-    res.status(204).json({
-      status: "sucssed",
-      data: null,
-    });
-  } catch (err) {
-    res.status(500).json({
-      status: "failed",
-      massege: err.massege,
-    });
-  }
-};
+  res.status(202).json({
+    status: "sucssed",
+    data: task,
+  });
+});
+exports.createTask = catchAsync(async (req, res, next) => {
+  const newTask = await Task.create(req.body);
+  res.status(201).json({
+    status: "sucssed",
+    data: newTask,
+  });
+});
+exports.updateTask = catchAsync(async (req, res, next) => {
+  const task = await Task.findByIdAndUpdate(req.params.id, req.body, {
+    new: true,
+    runValidators: true,
+  });
+  res.status(204).json({
+    status: "sucssed",
+    data: task,
+  });
+});
+exports.deleteTask = catchAsync(async (req, res, next) => {
+  await Task.findByIdAndDelete(req.params.id);
+  res.status(204).json({
+    status: "sucssed",
+    data: null,
+  });
+});
 
-exports.getCountGrade = async (req, res) => {
-  try {
-    const task = await Task.aggregate([
-      {
-        $unwind: "$grades",
+exports.getCountGrade = catchAsync(async (req, res, next) => {
+  const task = await Task.aggregate([
+    {
+      $unwind: "$grades",
+    },
+    {
+      $group: {
+        _id: "$grades.grade",
+        countGrade: { $sum: 1 },
+        avgScore: { $avg: "$grades.score" },
+        maxScore: { $max: "$grades.score" },
+        cuisine: { $addToSet: "$cuisine" },
+        name: { $addToSet: "$name" },
       },
-      {
-        $group: {
-          _id: "$grades.grade",
-          countGrade: { $sum: 1 },
-          avgScore: { $avg: "$grades.score" },
-          maxScore: { $max: "$grades.score" },
-          cuisine: { $addToSet: "$cuisine" },
-          name: { $addToSet: "$name" },
-        },
+    },
+    { $sort: { _id: 1 } },
+    {
+      $addFields: {
+        Grade: "$_id",
       },
-      { $sort: { _id: 1 } },
-      {
-        $addFields: {
-          Grade: "$_id",
-        },
-      },
-    ]);
+    },
+  ]);
 
-    res.status(200).json({
-      status: "success",
-      results: task.length,
-      data: task,
-    });
-  } catch (err) {
-    res.status(400).json({
-      status: "fail",
-      message: err.message,
-    });
-  }
-};
-exports.getCuisineStats = async (req, res) => {
-  try {
-    const stats = await Task.aggregate([
-      {
-        $unwind: "$grades", // نفكك المصفوفة grades
+  res.status(200).json({
+    status: "success",
+    results: task.length,
+    data: task,
+  });
+});
+exports.getCuisineStats = catchAsync(async (req, res, next) => {
+  const stats = await Task.aggregate([
+    {
+      $unwind: "$grades", // نفكك المصفوفة grades
+    },
+    {
+      $group: {
+        _id: "$cuisine", // التجميع حسب نوع الأكل
+        totalRestaurants: { $sum: 1 },
+        maxScore: { $max: "$grades.score" },
+        grades: { $addToSet: "$grades.grade" }, // أنواع التقييمات المختلفة في كل مطبخ
+        restaurants: { $addToSet: "$name" }, // أسماء المطاعم الخاصة بكل مطبخ
       },
-      {
-        $group: {
-          _id: "$cuisine", // التجميع حسب نوع الأكل
-          totalRestaurants: { $sum: 1 },
-          maxScore: { $max: "$grades.score" },
-          grades: { $addToSet: "$grades.grade" }, // أنواع التقييمات المختلفة في كل مطبخ
-          restaurants: { $addToSet: "$name" }, // أسماء المطاعم الخاصة بكل مطبخ
-        },
+    },
+    {
+      $addFields: {
+        cuisine: "$_id",
       },
-      {
-        $addFields: {
-          cuisine: "$_id",
-        },
+    },
+    {
+      $project: {
+        _id: 0,
+        cuisine: 1,
+        totalRestaurants: 1,
+        avgScore: 1,
+        maxScore: 1,
+        grades: 1,
+        restaurants: 1,
       },
-      {
-        $project: {
-          _id: 0,
-          cuisine: 1,
-          totalRestaurants: 1,
-          avgScore: 1,
-          maxScore: 1,
-          grades: 1,
-          restaurants: 1,
-        },
-      },
-      {
-        $sort: { maxScore: -1 },
-      },
-    ]);
+    },
+    {
+      $sort: { maxScore: -1 },
+    },
+  ]);
 
-    res.status(200).json({
-      status: "success",
-      results: stats.length,
-      data: stats,
-    });
-  } catch (err) {
-    res.status(400).json({
-      status: "fail",
-      message: err.message,
-    });
-  }
-};
-exports.getTopCuisineStats = async (req, res) => {
-  try {
-    const stats = await Task.aggregate([
-      {
-        $unwind: "$grades", // نفكك المصفوفة grades
+  res.status(200).json({
+    status: "success",
+    results: stats.length,
+    data: stats,
+  });
+});
+exports.getTopCuisineStats = catchAsync(async (req, res, next) => {
+  const stats = await Task.aggregate([
+    {
+      $unwind: "$grades", // نفكك المصفوفة grades
+    },
+    {
+      $group: {
+        _id: "$cuisine", // التجميع حسب نوع الأكل
+        totalRestaurants: { $sum: 1 },
+        maxScore: { $max: "$grades.score" },
+        grades: { $addToSet: "$grades.grade" }, // أنواع التقييمات المختلفة في كل مطبخ
+        restaurants: { $addToSet: "$name" }, // أسماء المطاعم الخاصة بكل مطبخ
       },
-      {
-        $group: {
-          _id: "$cuisine", // التجميع حسب نوع الأكل
-          totalRestaurants: { $sum: 1 },
-          maxScore: { $max: "$grades.score" },
-          grades: { $addToSet: "$grades.grade" }, // أنواع التقييمات المختلفة في كل مطبخ
-          restaurants: { $addToSet: "$name" }, // أسماء المطاعم الخاصة بكل مطبخ
-        },
+    },
+    {
+      $addFields: {
+        cuisine: "$_id",
       },
-      {
-        $addFields: {
-          cuisine: "$_id",
-        },
+    },
+    {
+      $project: {
+        _id: 0,
+        cuisine: 1,
+        totalRestaurants: 1,
+        avgScore: 1,
+        maxScore: 1,
+        grades: 1,
+        restaurants: 1,
       },
-      {
-        $project: {
-          _id: 0,
-          cuisine: 1,
-          totalRestaurants: 1,
-          avgScore: 1,
-          maxScore: 1,
-          grades: 1,
-          restaurants: 1,
-        },
-      },
-      {
-        $sort: { maxScore: -1 },
-      },
-      { $limit: 5 },
-    ]);
+    },
+    {
+      $sort: { maxScore: -1 },
+    },
+    { $limit: 5 },
+  ]);
 
-    res.status(200).json({
-      status: "success",
-      results: stats.length,
-      data: stats,
-    });
-  } catch (err) {
-    res.status(400).json({
-      status: "fail",
-      message: err.message,
-    });
-  }
-};
+  res.status(200).json({
+    status: "success",
+    results: stats.length,
+    data: stats,
+  });
+});

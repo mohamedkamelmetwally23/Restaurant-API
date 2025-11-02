@@ -1,31 +1,27 @@
 const express = require("express");
 const dotenv = require("dotenv");
 dotenv.config({ path: "./config.env" });
-const mongoose = require("mongoose");
 const morgan = require("morgan");
+const AppError = require("./utils/AppError.js");
+const GlobalErrorHandiling = require("./controller/erorrController.js");
 const app = express();
 
 const taskRoute = require("./routes/taskRoute.js");
 
 // middleware
 app.use(express.json());
-app.use(morgan("dev"));
-// db connection
-const db = process.env.DATA_BASE.replace(
-  "<PASSWORD>",
-  process.env.DATABASE_PASSWORD
-);
-mongoose
-  .connect(db)
-  .then(() => {
-    console.log("db connection successful");
-  })
-  .catch((err) => console.log("DB connection error:", err));
-
+console.log(process.env.NODE_ENV);
+if (process.env.NODE_ENV === "development") {
+  app.use(morgan("dev"));
+}
 // router
 app.use("/api/v1/tasks", taskRoute);
-// server start
-const port = process.env.PORT || 3000;
-app.listen(port, () => {
-  console.log(`app run on port ${port}`);
+// catch-all route
+app.use((req, res, next) => {
+  next(new AppError(`can't find ${req.originalUrl} on this server`, 404));
 });
+
+// error-handling middleware
+app.use(GlobalErrorHandiling);
+
+module.exports = app;
